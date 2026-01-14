@@ -27,25 +27,24 @@ const values = [
   },
 ];
 
-const About = () => {
+const About = ({ paid }) => {
   return (
     <div className="min-h-screen">
-      <Navbar />
       <main className="pt-16">
         {/* Hero Section */}
         <section className="py-20 relative overflow-hidden">
           <div className="absolute inset-0 -z-10">
             <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
           </div>
-          
+
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
               <h1 className="text-4xl md:text-5xl font-bold mb-6">
                 About <span className="gradient-text">PyMaster</span>
               </h1>
               <p className="text-lg text-muted-foreground mb-8">
-                We're on a mission to make programming education accessible to everyone. 
-                Our Python course is designed specifically for beginners who want to learn 
+                We're on a mission to make programming education accessible to everyone.
+                Our Python course is designed specifically for beginners who want to learn
                 coding from scratch, without any prior experience.
               </p>
             </div>
@@ -60,18 +59,18 @@ const About = () => {
                 <h2 className="text-3xl md:text-4xl font-bold mb-6">Our Story</h2>
                 <div className="space-y-4 text-muted-foreground">
                   <p>
-                    PyMaster was founded in 2020 by a group of passionate software engineers 
-                    who noticed a gap in programming education. Most courses either assumed 
+                    PyMaster was founded in 2020 by a group of passionate software engineers
+                    who noticed a gap in programming education. Most courses either assumed
                     prior knowledge or moved too fast for true beginners.
                   </p>
                   <p>
-                    We decided to create a course that starts from absolute zero and builds 
-                    up knowledge step by step. Every concept is explained clearly, with 
+                    We decided to create a course that starts from absolute zero and builds
+                    up knowledge step by step. Every concept is explained clearly, with
                     plenty of examples and hands-on practice.
                   </p>
                   <p>
-                    Today, we've helped over 10,000 students from all backgrounds learn Python 
-                    and start their programming journey. Many have gone on to land their 
+                    Today, we've helped over 10,000 students from all backgrounds learn Python
+                    and start their programming journey. Many have gone on to land their
                     first tech jobs or automate their daily work.
                   </p>
                 </div>
@@ -130,7 +129,8 @@ const About = () => {
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-secondary/50">
+        {!paid && <section className="py-20 bg-secondary/50">
+        
           <div className="container mx-auto px-4 text-center">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">
               Ready to Join Us?
@@ -138,13 +138,14 @@ const About = () => {
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
               Start your Python journey today and become part of our growing community of learners.
             </p>
-            <Button asChild size="lg" className="gradient-bg hover:opacity-90 transition-opacity text-lg px-8">
+             <Button asChild size="lg" className="gradient-bg hover:opacity-90 transition-opacity text-lg px-8">
               <Link to="/buy">Get Started Now</Link>
             </Button>
+
           </div>
-        </section>
+        </section>}
       </main>
-      <Footer />
+
     </div>
   );
 };

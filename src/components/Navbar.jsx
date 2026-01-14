@@ -2,19 +2,53 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
-const Navbar = () => {
+const Navbar = ({ paid, setPaid,loggedIn ,setLoggedIn}) => {
+    const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
-
   const links = [
-    { name: "Home", path: "/" },
+    !paid?
+    { name: "Home", path: "/" }:
+      {
+        name: "Study", path: "/study"
+      },
     { name: "About", path: "/about" },
-    { name: "Buy Now", path: "/buy" },
+ 
+    { name: "Refund Policy", path: "/refund" },
   ];
+  if(!paid){
+    links.push(  
+      { name: "Buy Now", path: "/buy" } 
+    )
+  }
 
   const isActive = (path) => location.pathname === path;
 
+  async function handleLogout() {
+    try {
+      const response = await fetch("/api/users/logout",
+        {
+          method: "POST"
+        }
+      )
+      const data = response.json()
+      if (response.ok) {
+        toast({
+          title: "Success",
+          description: "Logged out successfully!",
+        });
+        setLoggedIn(false)
+        setPaid(false)
+      }
+      else{
+        console.log(data)
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
       <div className="container mx-auto px-4">
@@ -32,16 +66,24 @@ const Navbar = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                className={`font-medium transition-colors hover:text-primary ${
-                  isActive(link.path) ? "text-primary" : "text-muted-foreground"
-                }`}
+                className={`font-medium transition-colors hover:text-primary ${isActive(link.path) ? "text-primary" : "text-muted-foreground"
+                  }`}
               >
                 {link.name}
               </Link>
             ))}
-            <Button asChild className="gradient-bg hover:opacity-90 transition-opacity">
-              <Link to="/buy">Get Started</Link>
-            </Button>
+            {loggedIn ? (
+              <Button
+                onClick={handleLogout}
+                className="bg-black text-white hover:bg-destructive hover:text-destructive-foreground transition-colors"
+              >
+                Logout
+              </Button>
+            ) : (
+              <Button asChild className="gradient-bg hover:opacity-90 transition-opacity">
+                <Link to="/login">Login</Link>
+              </Button>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -63,9 +105,8 @@ const Navbar = () => {
                   key={link.path}
                   to={link.path}
                   onClick={() => setIsOpen(false)}
-                  className={`font-medium py-2 transition-colors hover:text-primary ${
-                    isActive(link.path) ? "text-primary" : "text-muted-foreground"
-                  }`}
+                  className={`font-medium py-2 transition-colors hover:text-primary ${isActive(link.path) ? "text-primary" : "text-muted-foreground"
+                    }`}
                 >
                   {link.name}
                 </Link>

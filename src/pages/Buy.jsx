@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Check, Shield, Clock, Headphones } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-
+// import stripeLogo from "../public/stripe.webp"
 const features = [
   "50+ hours of HD video content",
   "Downloadable resources & code files",
@@ -16,32 +16,83 @@ const features = [
   "30-day money-back guarantee",
 ];
 
-const Buy = () => {
+const Buy = ({ setLoggedIn }) => {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handlePayPalClick = () => {
+  const handlePayPalClick = async () => {
     setIsLoading(true);
-    // Simulate PayPal redirect
     toast({
       title: "Redirecting to PayPal",
       description: "You will be redirected to PayPal to complete your purchase.",
     });
-    
-    // In production, this would redirect to PayPal checkout
-    setTimeout(() => {
-      setIsLoading(false);
+
+    try {
+      // Helper to call checkout
+      const createCheckout = async () => {
+        const res = await fetch("/api/stripe/create-checkout", { method: "POST" });
+        const data = await res.json();
+        return { res, data };
+      };
+
+      // First attempt
+      let { res, data } = await createCheckout();
+      console.log(data)
+      if (res.status === 303) {
+        window.location.href = data.url;
+        return;
+      }
+
+      // Unauthorized
+      if (res.status === 401 && data.type === "unauthorized") {
+        toast({
+          title: "Login Required",
+          description: "You must login to make the purchase",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Token expired → refresh and retry
+      if (res.status === 401 && data.type === "TokenExpiredError") {
+        const refreshRes = await fetch("/api/users/refresh-tokens", { method: "POST" });
+        const refreshData = await refreshRes.json();
+
+        if (!refreshRes.ok) {
+          setLoggedIn(false);
+          toast({
+            title: "Login Required",
+            description: "You must login to make the purchase",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        // Retry checkout after refresh
+        ({ res, data } = await createCheckout());
+        if (res.status === 303) {
+          window.location.href = data.url;
+          return;
+        }
+      }
+
+      // Fallback error
+      throw data;
+    } catch (error) {
+      console.error(error);
       toast({
-        title: "Demo Mode",
-        description: "This is a demo. PayPal integration requires backend setup.",
+        title: "Try again",
+        description: "Something went wrong",
         variant: "destructive",
       });
-    }, 2000);
+    } finally {
+      setIsLoading(false);
+    }
   };
+
 
   return (
     <div className="min-h-screen">
-      <Navbar />
       <main className="pt-16">
         <section className="py-20 relative overflow-hidden">
           <div className="absolute inset-0 -z-10">
@@ -72,7 +123,7 @@ const Buy = () => {
                   <div className="text-center mb-8">
                     <h2 className="text-2xl font-bold mb-2">Complete Python Course</h2>
                     <div className="flex items-baseline justify-center gap-2">
-                      <span className="text-muted-foreground line-through text-2xl">$199</span>
+                      <span className="text-muted-foreground line-through text-2xl">$100</span>
                       <span className="text-5xl font-bold gradient-text">$49</span>
                     </div>
                     <p className="text-muted-foreground mt-2">One-time payment</p>
@@ -99,16 +150,14 @@ const Buy = () => {
                       </span>
                     ) : (
                       <>
-                        <svg className="w-6 h-6 mr-2" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797H9.4l-1.36 7.059-.15.704-.26 1.243z"/>
-                        </svg>
-                        Pay with PayPal
+
+                        <img className="w-16" src="../public/stripe.png" alt="" />
                       </>
                     )}
                   </Button>
 
                   <p className="text-center text-sm text-muted-foreground mt-4">
-                    Secure payment powered by PayPal
+                    Secure payment powered by Stripe
                   </p>
                 </div>
 
@@ -184,7 +233,6 @@ const Buy = () => {
           </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 };
