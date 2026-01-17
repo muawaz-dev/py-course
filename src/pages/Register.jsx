@@ -55,8 +55,8 @@ const Register = () => {
     }
     else {
       toast({
-        title: data.type,
-        description: data.message,
+        title: "Could not register",
+        description: "Try again or try to login",
         variant: "destructive",
       });
       setLoading(false);
