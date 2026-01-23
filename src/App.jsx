@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
+import { useToast } from "@/hooks/use-toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Route, createBrowserRouter, createRoutesFromElements, RouterProvider } from "react-router-dom";
@@ -15,13 +16,20 @@ import Register from "./pages/Register";
 import Login from "./pages/Login";
 import Refund from "./pages/Refund";
 import RefundRequest from "./pages/RefundRequest";
-import { useState, useLayoutEffect } from "react";
+import { useState, useLayoutEffect,useEffect } from "react";
 const queryClient = new QueryClient();
 
 const App = () => {
   const [paid, setPaid] = useState(false)
   const [loggedIn, setLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
+    const { toast } = useToast();
+  useEffect(()=>{
+    toast({
+      title: "Cannot test all features",
+      description: "The Backend is not live so you cannot test all features right now.",
+    });
+  },[])
 useLayoutEffect(() => {
   const fetchStatus = async () => {
     try {
