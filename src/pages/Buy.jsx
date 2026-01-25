@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Check, Shield, Clock, Headphones } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import StripeLogo from "../assets/stripe.png"
 // import stripeLogo from "../public/stripe.webp"
 const features = [
   "50+ hours of HD video content",
@@ -151,7 +152,7 @@ const Buy = ({ setLoggedIn }) => {
                     ) : (
                       <>
 
-                        <img className="w-16" src="../public/stripe.png" alt="" />
+                        <img className="w-16" src={StripeLogo} alt="" />
                       </>
                     )}
                   </Button>
